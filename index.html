@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>BUS 100 Final Coach</title>
+<meta name="claude:search" content="An interactive study guide for an introductory business course final exam, organised chapter by chapter. Each lesson explains one idea, walks through a worked example, then asks the reader to try their own question and check the answer. A progress grid fills in as lessons are completed, three full practice tests with multiple choice and open-ended questions check answers as you go and keep a running score, and a formula page lists what to memorise. Similar to a self-paced course workbook or flashcard tutor.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday study: calm, clear, encouraging, no clutter
+   IDEA a lab-poster workbook: each lesson is a printed card with Learn, Example, Your turn
+   PICTURE progress board of 15 chapter cells that fill like test tubes as parts are done
+   COLOUR oxford blue band, white panels, magenta for answers and the thing that matters, group tints
+   TYPE Red Hat Display 700 + Red Hat Text
+   LAYOUT laptop: blue band (title left, board right), sidebar chapters + lesson column; phone: band, board, chapter scroller, lesson */
+:root{color-scheme:light dark;--bg:light-dark(#f4f6fb,#070f26);--panel:light-dark(#fff,#0f1c3d);--ink:light-dark(#0b1f4b,#e8ecf7);--soft:light-dark(#4a5a80,#a9b4d0);--line:light-dark(#d9dfec,#22325a);--band:#0b1f4b;--mag:light-dark(#d10f58,#ff4f8f);--magbg:light-dark(#fde7ef,#3a1028);--ok:light-dark(#0b7a52,#4fd39c);--okbg:light-dark(#e3f6ee,#0d3326);--g1:#4f8ff7;--g2:#f2a93b;--g3:#e0115f;--g4:#22b07d;--g5:#8b6cf0}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16.5px/1.6 "Red Hat Text",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Red Hat Display",system-ui,sans-serif;line-height:1.08;letter-spacing:-.02em;margin:0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer}
+:focus-visible{outline:3px solid var(--mag);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--band);color:#fff;padding:clamp(22px,3.5vw,44px) max(5vw,16px)}
+.top-in{max-width:1240px;margin:0 auto;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:clamp(20px,4vw,56px);align-items:center}
+.top h1{font-size:clamp(34px,4.6vw,52px);font-weight:800}
+.top p{margin:12px 0 0;color:#c9d3ee;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:18px;font-size:14.5px;color:#dfe5f6}
+.facts b{color:#fff;font-weight:700}
+.board{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+.cell{position:relative;height:clamp(64px,7.5vw,92px);border-radius:12px;background:#132a60;overflow:hidden;border:0;padding:0;text-align:left}
+.cell .fill{position:absolute;inset:auto 0 0 0;height:0;background:var(--c);transition:height .6s ease}
+.cell .num{position:absolute;left:10px;top:7px;font:800 21px "Red Hat Display",sans-serif;color:#fff}
+.cell .pct{position:absolute;right:9px;bottom:6px;font-size:13px;color:#fff;font-weight:700}
+.cell:hover{outline:2px solid #fff}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:13.5px;color:#c9d3ee}
+.legend i{display:inline-block;width:11px;height:11px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+@media(max-width:760px){.top-in{grid-template-columns:minmax(0,1fr)}}
+</style>
+<header class="top">
+ <div class="top-in">
+  <div>
+   <h1>BUS 100 final coach</h1>
+   <p>Every chapter on the exam, retaught one part at a time. Read the idea, study the example, then answer your own question before you check.</p>
+   <div class="facts"><span><b id="days">Saturday</b></span><span>120 min, 40% of grade, must pass</span><span>~60% MC, ~40% open ended</span><span><b id="overall">0%</b> done</span></div>
+  </div>
+  <div>
+   <div class="board" id="board" aria-label="Progress by chapter"></div>
+   <div class="legend" id="legend"></div>
+  </div>
+ </div>
+</header>
+
+<style>
+.wrap{max-width:1240px;margin:0 auto;padding:24px max(5vw,16px) 64px;display:grid;grid-template-columns:250px minmax(0,1fr);gap:32px;align-items:start}
+.nav{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto;padding-right:4px}
+.nav h3{font-size:13.5px;color:var(--soft);margin:18px 0 6px;font-weight:700;letter-spacing:0}
+.nav h3:first-child{margin-top:0}
+.nav a{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:10px;color:var(--ink);text-decoration:none;font-size:15px;line-height:1.3}
+.nav a:hover{background:var(--panel)}
+.nav a.on{background:var(--panel);box-shadow:inset 3px 0 0 var(--mag);font-weight:700}
+.nav .n{flex:none;width:30px;height:30px;border-radius:8px;display:grid;place-items:center;font:800 14px "Red Hat Display",sans-serif;color:#fff;background:var(--c)}
+.nav .done .n::after{content:"✓";font-size:11px;margin-left:1px}
+@media(max-width:900px){.wrap{grid-template-columns:minmax(0,1fr);gap:16px}.nav{position:static;max-height:none;display:flex;overflow-x:auto;gap:6px;padding-bottom:6px}.nav h3{display:none}.nav a{flex:none;background:var(--panel);border:1px solid var(--line)}.nav .t{max-width:16ch;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}}
+</style>
+<div class="wrap">
+ <nav class="nav" id="nav" aria-label="Chapters"></nav>
+ <main id="main"><p>Loading lessons…</p></main>
+</div>
+
+<style>
+.chhead{display:flex;flex-wrap:wrap;align-items:end;justify-content:space-between;gap:12px;margin-bottom:14px}
+.chhead h2{font-size:clamp(28px,3.4vw,40px)}
+.chhead .grp{font-size:14px;font-weight:700;color:var(--c)}
+.chhead p{margin:6px 0 0;color:var(--soft);max-width:62ch}
+.chips{display:flex;gap:6px;overflow-x:auto;padding:4px 0 10px;margin-bottom:8px}
+.chip{flex:none;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:7px 13px;font-size:14px;min-height:38px;white-space:nowrap}
+.chip.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.chip.dn::before{content:"✓ ";color:var(--ok);font-weight:700}
+.chip.on.dn::before{color:inherit}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden}
+.card>h3{font-size:clamp(22px,2.4vw,28px);padding:22px 24px 4px}
+.obj{padding:0 24px;font-size:14px;color:var(--soft)}
+.step{padding:18px 24px 20px;border-top:1px solid var(--line);margin-top:14px}
+.step+.step{margin-top:0}
+.lab{display:flex;align-items:center;gap:10px;font:700 15px "Red Hat Display",sans-serif;margin-bottom:8px}
+.lab span{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;color:#fff;background:var(--band);font-size:14px}
+.s2 .lab span{background:var(--c)}
+.s3{background:color-mix(in srgb,var(--mag) 5%,var(--panel))}
+.s3 .lab span{background:var(--mag)}
+.body p{margin:0 0 10px;max-width:70ch}
+.body ul,.body ol{margin:0 0 10px;padding-left:22px;max-width:70ch}
+.body li{margin:3px 0}
+.body .tw{overflow-x:auto;margin:6px 0 12px}
+.body table{border-collapse:collapse;font-size:15px;min-width:100%}
+.body th,.body td{border:1px solid var(--line);padding:7px 10px;text-align:left;vertical-align:top}
+.body th{background:color-mix(in srgb,var(--c) 14%,var(--panel))}
+.body .tip{border-left:4px solid var(--g2);background:color-mix(in srgb,var(--g2) 12%,var(--panel));padding:10px 14px;border-radius:0 10px 10px 0;margin:8px 0 12px;max-width:70ch}
+.body pre{font:14.5px/1.5 ui-monospace,Menlo,monospace;background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:6px 0 12px;white-space:pre-wrap;overflow-x:auto}
+.q{font-weight:600;margin:0 0 12px;max-width:70ch}.q p:last-child{margin-bottom:0}
+.opts{display:grid;gap:8px;max-width:70ch}
+.opt{display:flex;gap:10px;text-align:left;border:1.5px solid var(--line);background:var(--panel);border-radius:12px;padding:11px 14px;min-height:44px;align-items:flex-start}
+.opt:hover{border-color:var(--ink)}
+.opt b{flex:none;width:22px}
+.opt.right{border-color:var(--ok);background:var(--okbg)}
+.opt.wrong{border-color:var(--mag);background:var(--magbg)}
+textarea,input.num{font:16px "Red Hat Text",sans-serif;color:var(--ink);background:var(--panel);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;width:100%;max-width:70ch}
+textarea{min-height:120px;resize:vertical;display:block}
+input.num{max-width:240px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.btn{border:0;border-radius:12px;padding:11px 18px;min-height:44px;font-weight:700;background:var(--ink);color:var(--bg)}
+.btn.alt{background:transparent;border:1.5px solid var(--line);color:var(--ink)}
+.btn.mag{background:var(--mag);color:#fff}
+.verdict{font-weight:700}
+.verdict.ok{color:var(--ok)}.verdict.no{color:var(--mag)}
+.ans{margin-top:14px;border:1.5px solid var(--ok);background:var(--okbg);border-radius:12px;padding:14px 16px;max-width:74ch}
+.ans .lab{color:var(--ok)}
+.foot{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;padding:16px 24px;border-top:1px solid var(--line)}
+.mark{background:var(--ok);color:#fff}
+.mark.is{background:transparent;color:var(--ok);border:1.5px solid var(--ok)}
+.home h2{font-size:clamp(28px,3.4vw,38px);margin-bottom:10px}
+.home .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:14px;margin:16px 0 26px}
+.home .g{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;border-top:5px solid var(--c)}
+.home .g h3{font-size:19px;margin-bottom:6px}
+.home .g a{display:block;color:var(--ink);padding:3px 0}
+.home .g small{color:var(--soft)}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.how div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
+.how b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:4px}
+.soon{color:var(--soft)}
+.tbar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:4px 0 18px;font-size:15px}
+.tbar b{font:800 20px "Red Hat Display",sans-serif;margin-right:4px}
+.tbar .est{margin-left:auto}
+.sec{font-size:clamp(22px,2.4vw,28px);margin:22px 0 10px}
+.mcq{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin-bottom:12px}
+.mcq .top{display:flex;gap:10px;align-items:baseline;margin-bottom:10px}
+.mcq .no{flex:none;font:800 18px "Red Hat Display",sans-serif;color:var(--mag);min-width:2.2em}
+.tag{font-size:13px;color:var(--soft);font-weight:700}
+.mcq .opts{margin-left:0}
+.mcq .opt[disabled]{cursor:default}
+.why{margin-top:10px;border-left:4px solid var(--ok);background:var(--okbg);padding:9px 13px;border-radius:0 10px 10px 0;max-width:70ch}
+.why.no{border-color:var(--mag);background:var(--magbg)}
+.oeq{background:var(--panel);border:1px solid var(--line);border-radius:18px;overflow:hidden;margin-bottom:16px}
+.oeq>h3{font-size:clamp(20px,2.2vw,24px);padding:18px 22px 2px}
+.oeq .meta{padding:0 22px;font-size:14px;color:var(--soft)}
+.oeq .step{margin-top:12px}
+.markrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin-top:12px}
+.markrow input{font:16px "Red Hat Text",sans-serif;width:90px;padding:9px 11px;border:1.5px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink)}
+.res{background:var(--panel);border:2px solid var(--ink);border-radius:18px;padding:18px 22px;margin-top:10px}
+.res h3{font-size:24px;margin-bottom:8px}
+</style>
+<script>
+{
+const GROUPS={Environment:'--g1',Formation:'--g2',Marketing:'--g3',Operations:'--g4',Finance:'--g5',Tests:'--mag',Tools:'--g2'};
+const KEY='bus100-coach-v1';
+let S={done:{},ans:{},tests:{}};
+try{S=Object.assign(S,JSON.parse(localStorage.getItem(KEY)||'{}'))}catch(e){}
+S.tests=S.tests||{};
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
+let M=[],C={};
+const $=s=>document.querySelector(s);
+const col=g=>`var(${GROUPS[g]||'--g1'})`;
+const pct=ch=>{const n=ch.parts.length;if(!n)return 0;return Math.round(ch.parts.filter(p=>S.done[ch.id+':'+p]).length/n*100)};
+function head(){
+ const ex=new Date(2026,11,12),t=new Date();t.setHours(0,0,0,0);
+ const d=Math.round((ex-t)/864e5);
+ $('#days').textContent=d>1?d+' days to Saturday':d===1?'Exam tomorrow':d===0?'Exam day':'Exam done';
+ const tot=M.reduce((a,c)=>a+c.parts.length,0),dn=M.reduce((a,c)=>a+c.parts.filter(p=>S.done[c.id+':'+p]).length,0);
+ $('#overall').textContent=(tot?Math.round(dn/tot*100):0)+'%';
+ const chs=M.filter(c=>c.group!=='Tools');
+ $('#board').innerHTML=chs.map(c=>`<button class="cell" style="--c:${col(c.group)}" data-go="${c.id}" aria-label="Chapter ${c.num}, ${pct(c)}% done"><span class="fill" style="height:${pct(c)}%"></span><span class="num">${c.num}</span><span class="pct">${pct(c)}%</span></button>`).join('');
+ $('#legend').innerHTML=['Environment','Formation','Marketing','Operations','Finance'].map(g=>`<span><i style="background:${col(g)}"></i>${g}</span>`).join('');
+}
+function nav(cur){
+ let last='',h='<h3>Start</h3><a href="#home" class="'+(cur==='home'?'on':'')+'"><span class="n" style="--c:var(--band)">★</span><span class="t">How to use this</span></a>';
+ for(const c of M){
+  if(c.group!==last){h+=`<h3>${c.group==='Tools'?'Reference':c.group==='Tests'?'Practice tests':c.group}</h3>`;last=c.group}
+  h+=`<a href="#${c.id}" class="${cur===c.id?'on':''} ${(c.test?tdone(c.id):pct(c)===100)?'done':''}"><span class="n" style="--c:${col(c.group)}">${c.num}</span><span class="t">${c.title}</span></a>`;
+ }
+ $('#nav').innerHTML=h;
+ const on=$('#nav a.on');if(on&&innerWidth<900)on.scrollIntoView({inline:'center',block:'nearest'});
+}
+function home(){
+ const gs=['Environment','Formation','Marketing','Operations','Finance','Tests','Tools'];
+ $('#main').innerHTML=`<div class="home"><h2>How this works</h2>
+ <div class="how"><div><b>1. Learn</b>Each part retells one idea from your slides in plain words, with the lists and terms the exam asks for.</div>
+ <div><b>2. Example</b>A worked example shows the idea in use, step by step for the numerical topics.</div>
+ <div><b>3. Your turn</b>Answer before you look. Multiple choice and calculations check themselves. For written answers, compare yours to the model answer.</div>
+ <div><b>4. Mark done</b>Your board fills as you finish parts. Progress is saved in this browser only.</div></div>
+ <div class="grid">${gs.map(g=>{const cs=M.filter(c=>c.group===g);if(!cs.length)return'';return`<div class="g" style="--c:${col(g)}"><h3>${g==='Tools'?'Reference':g==='Tests'?'Practice tests':g}</h3>${cs.map(c=>`<a href="#${c.id}">${c.group==='Tools'||c.test?'':'Ch '+c.num+': '}${c.title} <small>${c.test?'40 MC + 4 open ended'+tsum(c.id):c.soon?'coming soon':c.parts.length+' parts · '+pct(c)+'%'}</small></a>`).join('')}</div>`}).join('')}</div>
+ <p class="soon">Chapters 7 to 11 are not on the final, so they are not here.</p></div>`;
+}
+async function getCh(id){
+ if(C[id])return C[id];
+ const r=await fetch('data/'+id+'.json');if(!r.ok)throw new Error('missing');
+ return C[id]=await r.json();
+}
+let cur={ch:null,i:0};
+async function show(id,i){
+ curT=null;nav(id);
+ const meta=M.find(c=>c.id===id);
+ if(!meta){home();return}
+ $('#main').innerHTML='<p>Loading…</p>';
+ let ch;try{ch=await getCh(id)}catch(e){$('#main').innerHTML='<p class="soon">This chapter is still being written. Check back shortly.</p>';return}
+ cur={ch,i:Math.max(0,Math.min(i||0,ch.parts.length-1))};
+ render();
+}
+function render(){
+ const {ch,i}=cur,p=ch.parts[i],k=ch.id+':'+p.id,c=col(ch.group),dn=!!S.done[k];
+ const tr=p.try||{};
+ let tryH='';
+ if(tr.type==='mc')tryH=`<div class="opts">${tr.options.map((o,j)=>`<button class="opt" data-o="${j}"><b>${'ABCDEFG'[j]}</b><span>${o}</span></button>`).join('')}</div><div class="row"><span class="verdict" id="vd"></span></div>`;
+ else if(tr.type==='calc')tryH=`<label for="ci" class="soon">Your answer${tr.unit?' ('+tr.unit+')':''}</label><div class="row" style="margin-top:6px"><input class="num" id="ci" inputmode="decimal" autocomplete="off" value="${(S.ans[k]||'').replace(/"/g,'&quot;')}"><button class="btn mag" id="chk">Check</button><button class="btn alt" id="rev">Show solution</button><span class="verdict" id="vd"></span></div>`;
+ else tryH=`<label for="ta" class="soon">Write your answer, then compare</label><textarea id="ta">${(S.ans[k]||'').replace(/</g,'&lt;')}</textarea><div class="row"><button class="btn mag" id="rev">Show model answer</button></div>`;
+ $('#main').innerHTML=`<div class="chhead" style="--c:${c}"><div><div class="grp">${ch.group==='Tools'?'Reference':ch.group+' · Chapter '+ch.num}</div><h2>${ch.title}</h2>${ch.intro?`<p>${ch.intro}</p>`:''}</div><div class="soon">${pct(M.find(m=>m.id===ch.id))}% done</div></div>
+ <div class="chips">${ch.parts.map((q,j)=>`<button class="chip ${j===i?'on':''} ${S.done[ch.id+':'+q.id]?'dn':''}" data-p="${j}">${j+1}. ${q.t}</button>`).join('')}</div>
+ <article class="card" style="--c:${c}"><h3>${p.t}</h3>${p.obj?`<div class="obj">${p.obj}</div>`:''}
+ <section class="step s1"><div class="lab"><span>1</span>Learn it</div><div class="body">${p.learn}</div></section>
+ ${p.ex?`<section class="step s2"><div class="lab"><span>2</span>Example</div><div class="body">${p.ex}</div></section>`:''}
+ ${p.try?`<section class="step s3"><div class="lab"><span>3</span>Your turn</div><div class="body"><div class="q">${tr.q}</div>${tryH}<div id="ansbox"></div></div></section>`:''}
+ <div class="foot"><div class="row" style="margin:0"><button class="btn alt" id="prev" ${i===0?'disabled':''}>← Previous</button><button class="btn alt" id="next">${i===ch.parts.length-1?'Back to chapters':'Next part →'}</button></div><button class="btn mark ${dn?'is':''}" id="mk">${dn?'✓ Done':'Mark part done'}</button></div></article>`;
+ if(location.hash!=='#'+ch.id+'-'+(i+1))history.replaceState(null,'','#'+ch.id+'-'+(i+1));
+}
+function reveal(){
+ const p=cur.ch.parts[cur.i],tr=p.try;
+ $('#ansbox').innerHTML=`<div class="ans"><div class="lab">${tr.type==='mc'?'Why':tr.type==='calc'?'Worked solution':'Model answer'}</div>${tr.answer}</div>`;
+}
+function num(v){return parseFloat(String(v).replace(/[$,%\s]/g,''))}
+document.addEventListener('click',e=>{
+ const tq=e.target.closest('[data-tq]');
+ if(tq&&curT){const i=+tq.dataset.tq,st=ts(curT);if(st.mc[i]==null){st.mc[i]=+tq.dataset.to;save();const el=$('#q'+i);el.outerHTML=mcH(T[curT].mc[i],i,st);res()}return}
+ const sw=e.target.closest('[data-show]');
+ if(sw&&curT){const i=+sw.dataset.show,st=ts(curT);st.sh[i]=1;save();renderTestKeep();return}
+ if(e.target.id==='treset'&&curT){if(e.target.dataset.arm){delete S.tests[curT];save();renderTest();scrollTo({top:$('#main').offsetTop-10})}else{e.target.dataset.arm=1;e.target.textContent='Click again to clear all answers';e.target.classList.add('mag')}return}
+ const g=e.target.closest('[data-go]');if(g){location.hash=g.dataset.go;return}
+ const cp=e.target.closest('[data-p]');if(cp){cur.i=+cp.dataset.p;render();scrollTo({top:$('#main').offsetTop-10,behavior:'smooth'});return}
+ if(!cur.ch)return;
+ const p=cur.ch.parts[cur.i],k=cur.ch.id+':'+p.id,tr=p.try||{};
+ const o=e.target.closest('.opt');
+ if(o){const j=+o.dataset.o;document.querySelectorAll('.opt').forEach((b,x)=>{b.classList.remove('right','wrong');if(x===tr.correct)b.classList.add('right')});if(j!==tr.correct)o.classList.add('wrong');const v=$('#vd');v.className='verdict '+(j===tr.correct?'ok':'no');v.textContent=j===tr.correct?'Correct.':'Not quite. The right answer is '+'ABCDEFG'[tr.correct]+'.';reveal();return}
+ if(e.target.id==='chk'){const v=num($('#ci').value),a=tr.value,vd=$('#vd');S.ans[k]=$('#ci').value;save();if(isNaN(v)){vd.className='verdict no';vd.textContent='Enter a number.';return}const ok=Math.abs(v-a)<=Math.max(Math.abs(a)*(tr.tol??0.01),0.011);vd.className='verdict '+(ok?'ok':'no');vd.textContent=ok?'Correct.':'Not yet. Try again or show the solution.';if(ok)reveal();return}
+ if(e.target.id==='rev'){reveal();return}
+ if(e.target.id==='mk'){S.done[k]=!S.done[k];save();head();render();return}
+ if(e.target.id==='prev'){cur.i--;render();scrollTo({top:$('#main').offsetTop-10});return}
+ if(e.target.id==='next'){if(cur.i<cur.ch.parts.length-1){cur.i++;render();scrollTo({top:$('#main').offsetTop-10})}else location.hash='home';return}
+});
+function renderTestKeep(){const y=scrollY;renderTest();scrollTo(0,y)}
+document.addEventListener('input',e=>{
+ if(curT&&e.target.dataset.oe!=null){ts(curT).oe[e.target.dataset.oe]=e.target.value;save();return}
+ if(curT&&e.target.dataset.mk!=null){const o=T[curT].oe[+e.target.dataset.mk];let v=e.target.value;if(v!==''){v=Math.max(0,Math.min(o.marks,+v));if(isNaN(v))v=''}ts(curT).mk[e.target.dataset.mk]=v;save();res();return}if(e.target.id==='ta'&&cur.ch){S.ans[cur.ch.id+':'+cur.ch.parts[cur.i].id]=e.target.value;save()}});
+const T={};let curT=null;
+const ts=id=>S.tests[id]||(S.tests[id]={mc:{},oe:{},mk:{},sh:{}});
+function tscore(id){const t=T[id],st=S.tests[id];if(!t||!st)return null;const a=Object.keys(st.mc).length,c=Object.entries(st.mc).filter(([i,v])=>t.mc[i]&&t.mc[i].correct===v).length;let m=0,mm=0;t.oe.forEach((o,i)=>{if(st.mk[i]!=null&&st.mk[i]!==''){m+=+st.mk[i];mm+=o.marks}});return{a,c,m,mm}}
+function tdone(id){const r=tscore(id);return r&&r.a===40&&r.mm===40}
+function tsum(id){const r=tscore(id);return r&&r.a?` · ${r.c}/${r.a} MC correct`:''}
+async function showTest(id){
+ nav(id);$('#main').innerHTML='<p>Loading…</p>';
+ if(!T[id]){try{const r=await fetch('data/'+id+'.json');if(!r.ok)throw 0;T[id]=await r.json()}catch(e){$('#main').innerHTML='<p class="soon">Could not load this test. Refresh the page.</p>';return}}
+ curT=id;renderTest();
+}
+function bar(){const t=T[curT],r=tscore(curT)||{a:0,c:0,m:0,mm:0};
+ const mcp=r.a?r.c/r.a:0,oep=r.mm?r.m/r.mm:0,w=(r.a?60:0)+(r.mm?40:0),est=w?Math.round(((r.a?mcp*60:0)+(r.mm?oep*40:0))/w*100):0;
+ return `<span><b>${r.c}/${r.a}</b>MC correct (${r.a}/40 answered)</span><span><b>${r.m}/${r.mm}</b>open-ended marks</span><span class="est"><b>${w?est+'%':'–'}</b>${r.a===40&&r.mm===40?'final score':'so far'}</span>`}
+function mcH(q,i,st){const ch=st.mc[i];const done=ch!=null;
+ return `<div class="mcq" id="q${i}"><div class="top"><span class="no">${i+1}.</span><div><div class="tag">${q.tag}</div><div class="q" style="margin:4px 0 0">${q.q}</div></div></div>
+ <div class="opts">${q.options.map((o,j)=>`<button class="opt ${done&&j===q.correct?'right':''} ${done&&j===ch&&j!==q.correct?'wrong':''}" data-tq="${i}" data-to="${j}" ${done?'disabled':''}><b>${'ABCD'[j]}</b><span>${o}</span></button>`).join('')}</div>
+ ${done?`<div class="why ${ch===q.correct?'':'no'}"><b>${ch===q.correct?'Correct.':'Answer: '+'ABCD'[q.correct]+'.'}</b> ${q.why}</div>`:''}</div>`}
+function oeH(o,i,st){const sh=st.sh[i];
+ return `<article class="oeq"><h3>Question ${i+1}: ${o.t}</h3><div class="meta">${o.marks} marks · ${o.tag}</div>
+ <section class="step"><div class="body">${o.q}</div></section>
+ <section class="step s3"><div class="body"><label class="soon" for="oe${i}">Your answer (or work it on paper)</label><textarea id="oe${i}" data-oe="${i}">${(st.oe[i]||'').replace(/</g,'&lt;')}</textarea>
+ <div class="row">${sh?'':`<button class="btn mag" data-show="${i}">Show model answer</button>`}</div>
+ ${sh?`<div class="ans"><div class="lab">Model answer and marking guide</div>${o.answer}</div><div class="markrow"><label for="mk${i}"><b>Your mark</b></label><input id="mk${i}" data-mk="${i}" type="number" inputmode="decimal" min="0" max="${o.marks}" step="0.5" value="${st.mk[i]??''}"><span class="soon">out of ${o.marks}</span></div>`:''}
+ </div></section></article>`}
+function renderTest(){const t=T[curT],st=ts(curT);
+ $('#main').innerHTML=`<div class="chhead" style="--c:var(--mag)"><div><div class="grp">Practice test · checked as you go</div><h2>${t.title}</h2><p>${t.intro}</p></div></div>
+ <div class="tbar" id="tbar">${bar()}</div>
+ <h2 class="sec">Section A: Multiple choice (60%)</h2>${t.mc.map((q,i)=>mcH(q,i,st)).join('')}
+ <h2 class="sec">Section B: Open ended (40 marks, 40%)</h2>${t.oe.map((o,i)=>oeH(o,i,st)).join('')}
+ <div class="res" id="res"></div>`;
+ res();
+}
+function res(){const r=tscore(curT)||{a:0,c:0,m:0,mm:0};const t=T[curT];
+ const wrong={};t.mc.forEach((q,i)=>{const v=S.tests[curT]?.mc[i];if(v!=null&&v!==q.correct){const k=q.tag.replace(' numerical','');wrong[k]=(wrong[k]||0)+1}});
+ const wl=Object.entries(wrong).sort((a,b)=>b[1]-a[1]);
+ $('#res').innerHTML=`<h3>Your results</h3><p>Multiple choice: <b>${r.c} of ${r.a}</b> correct${r.a<40?` (${40-r.a} still to answer)`:''}. Open ended: <b>${r.m} of ${r.mm}</b> marks self-scored${r.mm<40?' so far':''}.</p>
+ ${wl.length?`<p><b>Missed most:</b> ${wl.map(([k,n])=>k+' ('+n+')').join(', ')}. Go back to those chapters before the next test.</p>`:''}
+ <p class="soon">Estimated score weights MC at 60% and open ended at 40%, like the final.</p>
+ <div class="row"><button class="btn alt" id="treset">Reset this test</button></div>`;
+ $('#tbar').innerHTML=bar();
+}
+function route(){
+ const h=location.hash.slice(1);
+ const m=h.match(/^([a-z0-9]+?)(?:-(\d+))?$/);
+ const tm=M.find(c=>c.id===h&&c.test);
+ if(tm){cur={ch:null,i:0};showTest(h);head();return}
+ if(m&&M.find(c=>c.id===m[1])){if(cur.ch&&cur.ch.id===m[1]&&m[2]&&+m[2]-1===cur.i)return;show(m[1],m[2]?+m[2]-1:0)}
+ else{cur={ch:null,i:0};curT=null;nav('home');home()}
+ head();
+}
+addEventListener('hashchange',route);
+fetch('data/manifest.json').then(r=>r.json()).then(j=>{M=j;head();route()}).catch(()=>{$('#main').innerHTML='<p class="soon">Could not load the lessons. Refresh the page.</p>'});
+}
+</script>
+</body>
+</html>
