@@ -134,6 +134,7 @@ input.num{max-width:240px}
 .how div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .how b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:4px}
 .soon{color:var(--soft)}
+@media(max-width:600px){.body table{font-size:14px}.body th,.body td{padding:6px 7px}}
 @media(max-width:600px){.body table.stk thead{display:none}.body table.stk,.body table.stk tbody,.body table.stk tr,.body table.stk td{display:block;width:100%}.body table.stk{min-width:0}.body table.stk tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:8px 12px;background:var(--panel)}.body table.stk td{border:0;padding:2px 0}.body table.stk td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--soft)}.body table.stk td:empty{display:none}}
 .tbar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:4px 0 18px;font-size:15px}
 .tbar b{font:800 20px "Red Hat Display",sans-serif;margin-right:4px}
@@ -229,7 +230,7 @@ function render(){
  stk();
  if(location.hash!=='#'+ch.id+'-'+(i+1))history.replaceState(null,'','#'+ch.id+'-'+(i+1));
 }
-function stk(){document.querySelectorAll('#main .body table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length&&h.length<=4&&h.every(x=>x)){t.classList.add('stk');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))}})}
+function stk(){document.querySelectorAll('#main .body table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length&&h.length<=4&&h.every(x=>x)&&h[0]!=='Activity'){t.classList.add('stk');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))}})}
 function reveal(){
  const p=cur.ch.parts[cur.i],tr=p.try;
  $('#ansbox').innerHTML=`<div class="ans"><div class="lab">${tr.type==='mc'?'Why':tr.type==='calc'?'Worked solution':'Model answer'}</div>${tr.answer}</div>`;stk();
