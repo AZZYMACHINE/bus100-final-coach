@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>BUS 100 Final Coach</title>
-<meta name="claude:search" content="An interactive study guide for an introductory business course final exam, organised chapter by chapter. Each lesson explains one idea, walks through a worked example, then asks the reader to try their own question and check the answer. A progress grid fills in as lessons are completed, three full practice tests with multiple choice and open-ended questions check answers as you go and keep a running score, and a formula page lists what to memorise. Similar to a self-paced course workbook or flashcard tutor.">
+<meta name="claude:search" content="An interactive study guide for an introductory business course final exam, organised chapter by chapter. Each lesson explains one idea, walks through a worked example, then asks the reader to try their own question and check the answer. A progress grid fills in as lessons are completed, three full practice tests with multiple choice and open-ended questions check answers as you go and keep a running score, a page of memory tricks for every list, and a formula page lists what to memorise. Similar to a self-paced course workbook or flashcard tutor.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Red+Hat+Display:wght@500;700;800&family=Red+Hat+Text:wght@400;500;700&display=swap" rel="stylesheet">
 <style>
@@ -134,6 +134,7 @@ input.num{max-width:240px}
 .how div{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:16px 18px}
 .how b{display:block;font-family:"Red Hat Display",sans-serif;font-size:18px;margin-bottom:4px}
 .soon{color:var(--soft)}
+@media(max-width:600px){.body table.stk thead{display:none}.body table.stk,.body table.stk tbody,.body table.stk tr,.body table.stk td{display:block;width:100%}.body table.stk{min-width:0}.body table.stk tr{border:1px solid var(--line);border-radius:12px;margin-bottom:8px;padding:8px 12px;background:var(--panel)}.body table.stk td{border:0;padding:2px 0}.body table.stk td::before{content:attr(data-l);display:block;font-size:13px;font-weight:700;color:var(--soft)}.body table.stk td:empty{display:none}}
 .tbar{position:sticky;top:0;z-index:5;background:var(--band);color:#fff;border-radius:14px;padding:12px 16px;display:flex;flex-wrap:wrap;gap:6px 22px;align-items:center;margin:4px 0 18px;font-size:15px}
 .tbar b{font:800 20px "Red Hat Display",sans-serif;margin-right:4px}
 .tbar .est{margin-left:auto}
@@ -173,7 +174,7 @@ function head(){
  $('#days').textContent=d>1?d+' days to Saturday':d===1?'Exam tomorrow':d===0?'Exam day':'Exam done';
  const tot=M.reduce((a,c)=>a+c.parts.length,0),dn=M.reduce((a,c)=>a+c.parts.filter(p=>S.done[c.id+':'+p]).length,0);
  $('#overall').textContent=(tot?Math.round(dn/tot*100):0)+'%';
- const chs=M.filter(c=>c.group!=='Tools');
+ const chs=M.filter(c=>c.group!=='Tools'&&!c.test);
  $('#board').innerHTML=chs.map(c=>`<button class="cell" style="--c:${col(c.group)}" data-go="${c.id}" aria-label="Chapter ${c.num}, ${pct(c)}% done"><span class="fill" style="height:${pct(c)}%"></span><span class="num">${c.num}</span><span class="pct">${pct(c)}%</span></button>`).join('');
  $('#legend').innerHTML=['Environment','Formation','Marketing','Operations','Finance'].map(g=>`<span><i style="background:${col(g)}"></i>${g}</span>`).join('');
 }
@@ -225,11 +226,13 @@ function render(){
  ${p.ex?`<section class="step s2"><div class="lab"><span>2</span>Example</div><div class="body">${p.ex}</div></section>`:''}
  ${p.try?`<section class="step s3"><div class="lab"><span>3</span>Your turn</div><div class="body"><div class="q">${tr.q}</div>${tryH}<div id="ansbox"></div></div></section>`:''}
  <div class="foot"><div class="row" style="margin:0"><button class="btn alt" id="prev" ${i===0?'disabled':''}>← Previous</button><button class="btn alt" id="next">${i===ch.parts.length-1?'Back to chapters':'Next part →'}</button></div><button class="btn mark ${dn?'is':''}" id="mk">${dn?'✓ Done':'Mark part done'}</button></div></article>`;
+ stk();
  if(location.hash!=='#'+ch.id+'-'+(i+1))history.replaceState(null,'','#'+ch.id+'-'+(i+1));
 }
+function stk(){document.querySelectorAll('#main .body table').forEach(t=>{const h=[...t.querySelectorAll('thead th')].map(x=>x.textContent.trim());if(h.length&&h.length<=4&&h.every(x=>x)){t.classList.add('stk');t.querySelectorAll('tbody tr').forEach(r=>[...r.cells].forEach((c,i)=>c.dataset.l=h[i]||''))}})}
 function reveal(){
  const p=cur.ch.parts[cur.i],tr=p.try;
- $('#ansbox').innerHTML=`<div class="ans"><div class="lab">${tr.type==='mc'?'Why':tr.type==='calc'?'Worked solution':'Model answer'}</div>${tr.answer}</div>`;
+ $('#ansbox').innerHTML=`<div class="ans"><div class="lab">${tr.type==='mc'?'Why':tr.type==='calc'?'Worked solution':'Model answer'}</div>${tr.answer}</div>`;stk();
 }
 function num(v){return parseFloat(String(v).replace(/[$,%\s]/g,''))}
 document.addEventListener('click',e=>{
@@ -284,7 +287,7 @@ function renderTest(){const t=T[curT],st=ts(curT);
  <h2 class="sec">Section A: Multiple choice (60%)</h2>${t.mc.map((q,i)=>mcH(q,i,st)).join('')}
  <h2 class="sec">Section B: Open ended (40 marks, 40%)</h2>${t.oe.map((o,i)=>oeH(o,i,st)).join('')}
  <div class="res" id="res"></div>`;
- res();
+ res();stk();
 }
 function res(){const r=tscore(curT)||{a:0,c:0,m:0,mm:0};const t=T[curT];
  const wrong={};t.mc.forEach((q,i)=>{const v=S.tests[curT]?.mc[i];if(v!=null&&v!==q.correct){const k=q.tag.replace(' numerical','');wrong[k]=(wrong[k]||0)+1}});
