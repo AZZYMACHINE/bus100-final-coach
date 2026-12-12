@@ -199,7 +199,7 @@ function home(){
 }
 async function getCh(id){
  if(C[id])return C[id];
- const r=await fetch('data/'+id+'.json');if(!r.ok)throw new Error('missing');
+ const r=await fetch('data/'+id+'.json',{cache:'no-cache'});if(!r.ok)throw new Error('missing');
  return C[id]=await r.json();
 }
 let cur={ch:null,i:0};
@@ -264,7 +264,7 @@ function tdone(id){const r=tscore(id);return r&&r.a===40&&r.mm===40}
 function tsum(id){const r=tscore(id);return r&&r.a?` · ${r.c}/${r.a} MC correct`:''}
 async function showTest(id){
  nav(id);$('#main').innerHTML='<p>Loading…</p>';
- if(!T[id]){try{const r=await fetch('data/'+id+'.json');if(!r.ok)throw 0;T[id]=await r.json()}catch(e){$('#main').innerHTML='<p class="soon">Could not load this test. Refresh the page.</p>';return}}
+ if(!T[id]){try{const r=await fetch('data/'+id+'.json',{cache:'no-cache'});if(!r.ok)throw 0;T[id]=await r.json()}catch(e){$('#main').innerHTML='<p class="soon">Could not load this test. Refresh the page.</p>';return}}
  curT=id;renderTest();
 }
 function bar(){const t=T[curT],r=tscore(curT)||{a:0,c:0,m:0,mm:0};
@@ -308,7 +308,7 @@ function route(){
  head();
 }
 addEventListener('hashchange',route);
-fetch('data/manifest.json').then(r=>r.json()).then(j=>{M=j;head();route()}).catch(()=>{$('#main').innerHTML='<p class="soon">Could not load the lessons. Refresh the page.</p>'});
+fetch('data/manifest.json',{cache:'no-cache'}).then(r=>r.json()).then(j=>{M=j;head();route()}).catch(()=>{$('#main').innerHTML='<p class="soon">Could not load the lessons. Refresh the page.</p>'});
 }
 </script>
 </body>
